@@ -1,0 +1,142 @@
+{
+  "project": "Predicting Late E-Commerce Order Deliveries Using Machine Learning",
+  "group": "Group 6",
+  "prepared_by": "Obada Salem Mousa Al-Khamayseh (120242222083)",
+  "random_state": 42,
+  "target": "is_late",
+  "id_and_time_cols": [
+    "order_id",
+    "order_purchase_timestamp"
+  ],
+  "numerical_features": [
+    "item_count",
+    "unique_product_count",
+    "unique_seller_count",
+    "total_price",
+    "avg_price",
+    "max_price",
+    "total_freight",
+    "avg_freight",
+    "price_per_item",
+    "freight_per_item",
+    "freight_ratio",
+    "freight_to_payment_ratio",
+    "total_weight_g",
+    "max_weight_g",
+    "avg_weight_g",
+    "total_volume_cm3",
+    "volumetric_weight_g",
+    "billable_weight_g",
+    "max_product_length_cm",
+    "max_product_height_cm",
+    "max_product_width_cm",
+    "avg_product_photos_qty",
+    "avg_product_desc_len",
+    "is_heavy_package",
+    "is_multi_item",
+    "is_multi_seller",
+    "payment_count",
+    "total_payment_value",
+    "max_payment_installments",
+    "used_boleto",
+    "used_voucher",
+    "seller_customer_distance_km",
+    "same_state",
+    "same_zip_region",
+    "is_cross_region",
+    "freight_per_km",
+    "estimated_delivery_days",
+    "seller_shipping_limit_days",
+    "estimated_transit_days",
+    "distance_per_estimated_day",
+    "purchase_month",
+    "purchase_day",
+    "purchase_dayofweek",
+    "purchase_hour",
+    "is_weekend",
+    "is_month_end",
+    "is_holiday_season",
+    "month_sin",
+    "month_cos",
+    "dow_sin",
+    "dow_cos",
+    "hour_sin",
+    "hour_cos",
+    "customer_city_freq_log",
+    "seller_order_volume_log",
+    "seller_historical_late_rate",
+    "route_historical_late_rate"
+  ],
+  "categorical_features": [
+    "customer_state",
+    "primary_seller_state",
+    "customer_region",
+    "seller_region",
+    "primary_payment_type",
+    "primary_product_category_grouped"
+  ],
+  "n_numerical": 57,
+  "n_categorical": 6,
+  "n_total_features": 63,
+  "excluded_leakage_cols": [
+    "order_delivered_customer_date",
+    "order_delivered_carrier_date",
+    "order_approved_at",
+    "days_late",
+    "order_status",
+    "review_score",
+    "review_comment_message"
+  ],
+  "splits": {
+    "chronological": {
+      "train": {
+        "rows": 67529,
+        "late_rate": 0.0903
+      },
+      "val": {
+        "rows": 14470,
+        "late_rate": 0.0534
+      },
+      "test": {
+        "rows": 14471,
+        "late_rate": 0.0661
+      }
+    },
+    "stratified": {
+      "train": {
+        "rows": 67529,
+        "late_rate": 0.0811
+      },
+      "val": {
+        "rows": 14470,
+        "late_rate": 0.0811
+      },
+      "test": {
+        "rows": 14471,
+        "late_rate": 0.0811
+      }
+    }
+  },
+  "train_missing_rates_nonzero": {
+    "freight_to_payment_ratio": 1e-05,
+    "total_weight_g": 0.00024,
+    "max_weight_g": 0.00024,
+    "avg_weight_g": 0.00024,
+    "total_volume_cm3": 0.00024,
+    "volumetric_weight_g": 0.00024,
+    "billable_weight_g": 0.00024,
+    "max_product_length_cm": 0.00024,
+    "max_product_height_cm": 0.00024,
+    "max_product_width_cm": 0.00024,
+    "avg_product_photos_qty": 0.01773,
+    "avg_product_desc_len": 0.01773,
+    "payment_count": 1e-05,
+    "total_payment_value": 1e-05,
+    "max_payment_installments": 1e-05,
+    "used_boleto": 1e-05,
+    "used_voucher": 1e-05,
+    "seller_customer_distance_km": 0.00509,
+    "freight_per_km": 0.00509,
+    "distance_per_estimated_day": 0.00509
+  }
+}

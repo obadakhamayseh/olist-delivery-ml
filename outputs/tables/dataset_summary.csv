@@ -1,0 +1,9 @@
+Stage,Rows,On_Time,Late,Late_Rate_Pct,Date_Range
+Raw Orders Table,99441,,,,2016-09-04 to 2018-10-17
+Labeled Delivered Orders,96470,88644.0,7826.0,8.11,2016-09-15 to 2018-08-29
+Chronological Train (70%),67529,61433.0,6096.0,9.03,2016-09-15 to 2018-04-15
+Chronological Validation (15%),14470,13697.0,773.0,5.34,2018-04-15 to 2018-06-21
+Chronological Test (15%),14471,13514.0,957.0,6.61,2018-06-21 to 2018-08-29
+Stratified Train (70%),67529,62051.0,5478.0,8.11,2016-09 to 2018-08 (Stratified)
+Stratified Validation (15%),14470,13296.0,1174.0,8.11,2016-09 to 2018-08 (Stratified)
+Stratified Test (15%),14471,13297.0,1174.0,8.11,2016-09 to 2018-08 (Stratified)
