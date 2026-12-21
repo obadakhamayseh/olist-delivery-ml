@@ -117,14 +117,16 @@ Instead of naive one-hot encoding of high-cardinality identifiers such as `custo
 | **Geospatial & Logistics Corridors** | 5 num + 4 cat | `seller_customer_distance_km` (Haversine), `same_state`, `same_zip_region` (1st CEP digit), `is_cross_region`, `freight_per_km`, `customer_state`, `primary_seller_state`, `customer_region`, `seller_region` | Captures exact travel distance (median **`433.8 km`**; only `0.49%` missing), intra-state shipping (`35.96%`), and regional Brazilian infrastructure disparities (`Sudeste`, `Sul`, `Nordeste`, `Centro-Oeste`, `Norte`). |
 | **Delivery Window & Lead Time** | 4 | `estimated_delivery_days`, `seller_shipping_limit_days`, `estimated_transit_days`, `distance_per_estimated_day` | Measures how tight the promised schedule is relative to physical distance (`distance_per_estimated_day`) and seller dispatch allowance. |
 | **Purchase Time & Seasonality** | 13 | `purchase_month`, `purchase_day`, `purchase_dayofweek`, `purchase_hour`, `is_weekend`, `is_month_end`, `is_holiday_season` (Nov–Dec), plus cyclical encodings (`month_sin/cos`, `dow_sin/cos`, `hour_sin/cos`) | Captures weekend backlog, month-end volume spikes, and Black Friday/Christmas congestion without leaking year boundaries. |
-| **Train-Only Historical & Frequency Encodings** | 4 num + 2 cat | `customer_city_freq_log`, `seller_order_volume_log`, `seller_historical_late_rate`, `route_historical_late_rate`, `primary_product_category_grouped` (Top 20 + `"other"`), `primary_payment_type` | Captures urban vs. remote city density, seller operational reliability, and corridor congestion **strictly fitted on the training fold** using 5-fold Out-of-Fold (OOF) Bayesian smoothing (`m = 20` for sellers, `m = 30` for routes) to prevent both leakage and target-encoding overfitting. |
+| **Train-Only Historical & Frequency Encodings** | 4 num + 2 cat | `customer_city_freq_log`, `seller_order_volume_log`, `seller_historical_late_rate`, `route_historical_late_rate`, `primary_product_category_grouped` (Top 20 + `"other"`), `primary_payment_type` | Captures urban vs. remote city density, seller operational reliability, and corridor congestion **strictly fitted on the training fold**. Uses **Causal Expanding-Window Encoding** on the Chronological split (past-only, zero look-ahead) and **5-fold Out-of-Fold (OOF) Bayesian smoothing** (`m = 20` for sellers, `m = 30` for routes) on the Stratified split. |
 
 ### 6.2 Key Mathematical Formulas
 - **Haversine Distance (km):**
   $$d = 2R \arcsin\left(\sqrt{\sin^2\left(\frac{\Delta \phi}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\left(\frac{\Delta \lambda}{2}\right)}\right), \quad R = 6371\text{ km}$$
-- **Bayesian-Smoothed Historical Late Rate (Train-Only, OOF):**
-  $$\hat{p}_g = \frac{\sum_{i \in g} y_i + m \cdot \bar{y}_{\text{train}}}{n_g + m}$$
-  where $n_g$ is the training order count for seller/route $g$, $\bar{y}_{\text{train}}$ is the global training late rate, and $m$ is the smoothing prior weight (`20` for sellers, `30` for routes). Unseen sellers or routes in validation/test safely fall back to $\bar{y}_{\text{train}}$.
+- **Bayesian-Smoothed Historical Late Rate (Train-Only, Split-Aware):**
+  - **Chronological Split (Causal Expanding-Window):** For any query order placed at timestamp $t$, only training orders $j \in \mathcal{D}_{\text{train}}$ whose promised delivery deadline had already passed ($\text{est\_delivery}_j < t$) are eligible:
+    $$\hat{p}_g(t) = \frac{\sum_{j \in \mathcal{D}_{\text{train}}(g, t)} y_j + m \cdot \bar{y}_{\text{train}}(t)}{n_g(t) + m}, \qquad \bar{y}_{\text{train}}(t) = \frac{\sum_{j \in \mathcal{D}_{\text{train}}(t)} y_j + 1}{N_{\text{train}}(t) + 11}$$
+    Using $\text{est\_delivery}_j < t$ guarantees **zero intra-train look-ahead leakage**, **zero right-censoring bias** (on-time and late outcomes from the same cohort become known together), and **zero train-to-validation boundary label-maturity leakage**. Likewise, `customer_city_freq_log` and `seller_order_volume_log` count strictly prior training purchases ($\text{purchase}_j < t$).
+  - **Stratified Split (5-Fold OOF Bayesian Smoothing):** Uses 5-fold out-of-fold encoding on `stratified_train` and full `stratified_train` statistics on `stratified_val`/`stratified_test` with smoothing prior weight $m$ (`20` for sellers, `30` for routes). Unseen sellers or routes fall back safely to $\bar{y}_{\text{train}}$.
 
 ---
 
@@ -145,10 +147,11 @@ To rigorously evaluate both **real-world future generalization** and **in-distri
 
 ### Automated Verification Checks (All Passed)
 1. **Zero Temporal Overlap:** Confirmed `max(train_time) <= min(val_time)` and `max(val_time) <= min(test_time)`.
-2. **Zero Leakage Columns:** Confirmed none of the 7 excluded post-order columns appear in any modeling file.
-3. **Exact Schema Consistency:** Confirmed all 6 split files contain the exact same 66 columns (`2` ID/time + `57` numerical + `6` categorical + `1` target).
-4. **Numeric Cleanliness:** Confirmed zero `inf` / `-inf` values and strictly binary non-null targets (`{0, 1}`).
-5. **Low Missingness:** Highest missing rates in Chronological Train are `avg_product_photos_qty` / `avg_product_desc_len` (`1.77%`), `seller_customer_distance_km` (`0.51%`), and physical weight/volume (`0.02%`)—all ready for train-only median imputation during modeling.
+2. **Zero Causal Look-Ahead Leakage:** Confirmed via brute-force spot checks across `chrono_train`, `chrono_val`, and `chrono_test` that `seller_historical_late_rate`, `route_historical_late_rate`, and `seller_order_volume_log` match strictly past-only training history (`atol = 1e-12`).
+3. **Zero Leakage Columns:** Confirmed none of the 7 excluded post-order columns appear in any modeling file.
+4. **Exact Schema Consistency:** Confirmed all 6 split files contain the exact same 66 columns (`2` ID/time + `57` numerical + `6` categorical + `1` target).
+5. **Numeric Cleanliness:** Confirmed zero `inf` / `-inf` values and strictly binary non-null targets (`{0, 1}`).
+6. **Low Missingness:** Highest missing rates in Chronological Train are `avg_product_photos_qty` / `avg_product_desc_len` (`1.77%`), `seller_customer_distance_km` (`0.51%`), and physical weight/volume (`0.02%`)—all ready for train-only median imputation during modeling.
 
 ---
 

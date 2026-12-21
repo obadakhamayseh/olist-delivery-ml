@@ -87,6 +87,10 @@
     "review_score",
     "review_comment_message"
   ],
+  "encoding_strategy": {
+    "chronological": "causal_expanding_window (train-only; target stats eligible iff order_estimated_delivery_date < order_purchase_timestamp; purchase counts iff order_purchase_timestamp < t; Beta(1,10) cold-start prior)",
+    "stratified": "5_fold_oof_bayesian_smoothing (train-only; full train stats mapped to val/test)"
+  },
   "splits": {
     "chronological": {
       "train": {
