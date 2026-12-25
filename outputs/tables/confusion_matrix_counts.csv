@@ -1,0 +1,3 @@
+Split,Model,True_Negative,False_Positive,False_Negative,True_Positive
+Chronological,Logistic Regression + SMOTE,12043,1471,756,201
+Stratified,Random Forest,12173,1124,645,529
