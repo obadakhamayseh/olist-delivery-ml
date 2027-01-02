@@ -1,10 +1,10 @@
 # Predicting Late E-Commerce Order Deliveries Using Machine Learning
 
-**Course:** Machine Learning  
+**Course:** Machine Learning (Supervised by Dr. Ahmad Tarawneh) — Mutah University  
 **Team:** Group 6  
-- **Obada Salem Mousa Al-Khamayseh** (`120242222083`) — Team Lead, Data Preparation & Feature Engineering  
+- **Obada Salem Mousa Al-Khamayseh** (`120242222083`) — Team Lead, Data Preparation, Feature Engineering & Demo Workbench  
 - **Muzaffar Hikmat Abdulhamid Al-Adayleh** (`120242222029`) — Exploratory Data Analysis & Visualizations  
-- **Noor Al-Huda Tariq Sabri Al-Tarawneh** (`120232222147`) — Modeling, Tuning & Explainability  
+- **Noor Al-Huda Tariq Sabri Al-Tarawneh** (`120232222147`) — Modeling, Tuning & Explainability (SHAP)  
 - **Ashar Radwan Mohammad Qaraqe** (`420242222503`) — Final Report, Results Discussion & Presentation  
 
 ---
@@ -13,60 +13,64 @@
 
 ```text
 olist-delivery-ml/
-├── data/                              # Raw 9 Olist CSV datasets
-├── docs/                              # Submitted Abstract (PDF/DOCX) & Team Action Plan
-├── notebooks/
-│   ├── 01_data_prep_features.ipynb    # [DONE] Obada: Merging, labeling, leakage audit, FE & splits
-│   ├── 02_eda.ipynb                   # [TODO] Muzaffar: EDA & high-res figures
-│   └── 03_modeling_evaluation.ipynb   # [TODO] Noor Al-Huda: 6 models, imbalance handling & SHAP
+├── data/                                    # 9 raw Brazilian Olist CSV datasets
+├── notebooks/                               # Reproducible end-to-end Jupyter notebooks
+│   ├── 01_data_prep_features.ipynb          # Obada: Merging, labeling, leakage audit, 63 features & splits
+│   ├── 02_eda.ipynb                         # Muzaffar: EDA & 300 DPI visualizations
+│   └── 03_modeling_evaluation.ipynb         # Noor Al-Huda: 7 models, imbalance handling, tuning & SHAP
 ├── outputs/
-│   ├── processed/
-│   │   ├── orders_eda.parquet         # Full 96,470 labeled orders + engineered features (for EDA)
-│   │   ├── train.parquet              # Chronological Train (70% — 67,529 rows)
-│   │   ├── val.parquet                # Chronological Validation (15% — 14,470 rows)
-│   │   ├── test.parquet               # Chronological Test (15% — 14,471 rows)
-│   │   ├── stratified_train.parquet   # Stratified Train (70% — 67,529 rows)
-│   │   ├── stratified_val.parquet     # Stratified Validation (15% — 14,470 rows)
-│   │   ├── stratified_test.parquet    # Stratified Test (15% — 14,471 rows)
-│   │   └── feature_metadata.json      # Feature lists, leakage exclusions & split stats
-│   ├── figures/                       # Report-ready figures (300 DPI): eda_*.png, model_*.png
-│   └── tables/
-│       └── dataset_summary.csv        # Filtering funnel & split summary table
-├── report/
-│   ├── Obada_Data_Prep_Documentation.docx  # [DONE] Obada's Methodology & FE documentation
-│   └── Obada_Data_Prep_Documentation.md
-├── presentation/                      # Discussion Slides (.pptx)
-└── requirements.txt                   # Python dependencies
+│   ├── processed/                           # orders_eda.parquet, 6 train/val/test parquets, feature_metadata.json
+│   ├── models/                              # Saved winning pipelines (selected_*.joblib)
+│   ├── figures/                             # 14 report-ready figures (eda_*.png, model_*.png)
+│   ├── tables/                              # 13 exported summary & evaluation CSVs
+│   └── demo_scores.json                     # Precomputed test-set scores loaded by demo server
+├── report/                                  # Final submission report
+│   ├── Final_Report_Group6.pdf              # Official PDF submission
+│   └── Final_Report_Group6.docx             # Editable Word source
+├── presentation/                            # Final defense slides & online web demo
+│   ├── Presentation_Group6_Team_Defense.pptx # 14-slide team defense deck (with Arabic speaker notes)
+│   ├── Group6_Interface_Online.html         # Standalone web demo (Test Set Audit + Benchmark Tables)
+│   └── google_apps_script/                  # Google Apps Script wrappers (Code.gs, Code_GitHubFetch.gs)
+├── app/                                     # Local offline FastAPI demo workbench
+│   ├── demo_server.py
+│   └── static/                              # index.html, styles.css, app.js
+├── docs/                                    # Submitted abstract & team action plan
+├── archive/                                 # Superseded versions & individual member drafts (backup)
+│   ├── old_presentation/                    # Previous 8-slide deck
+│   └── individual_drafts/                   # Individual data prep & EDA draft reports
+├── run_demo.bat                             # One-click Windows launcher for the local demo
+├── requirements.txt                         # Python dependencies
+└── README.md
 ```
 
 ---
 
-## Getting Started (For Team Members)
+## Key Results Summary
 
-### 1. Clone the Repository & Install Dependencies
+- **Dataset:** `96,470` delivered orders (`8.11%` late — `7,826` late vs. `88,644` on-time), `63` leakage-free features (`57` numerical + `6` categorical).
+- **Stratified Test Set (`14,471` orders) — Random Forest:** `PR-AUC = 0.3248` (4.00× baseline), `ROC-AUC = 0.8032`, `529 / 1,174` late orders detected (`Recall = 45.1%`).
+- **Chronological Test Set (`14,471` orders) — Logistic Regression + SMOTE:** `PR-AUC = 0.1195` (1.81× baseline), `ROC-AUC = 0.6542`, `201 / 957` future late orders detected (`Recall = 21.0%`).
+
+---
+
+## Running the Interactive Demo
+
+### Option 1 — Local Offline Workbench (Recommended for Live Defense)
+Double-click **`run_demo.bat`** in the project root (or run manually):
+```bash
+python app/demo_server.py
+```
+Then open **http://127.0.0.1:8050** in your browser. It runs 100% offline using the saved `.joblib` pipelines and held-out test splits.
+
+### Option 2 — Online Standalone Demo (Google Apps Script)
+Open `presentation/Group6_Interface_Online.html` directly in any browser, or deploy it to [Google Apps Script](https://script.google.com/) using `presentation/google_apps_script/Code.gs` (pasting `Group6_Interface_Online.html` as `Index.html`) or `Code_GitHubFetch.gs`.
+
+---
+
+## Setup
+
 ```bash
 git clone https://github.com/obadakhamayseh/olist-delivery-ml.git
 cd olist-delivery-ml
 pip install -r requirements.txt
-```
-
-### 2. Where Each Member Works (No Merge Conflicts!)
-
-- **Muzaffar (`02_eda.ipynb`):**
-  - Load `outputs/processed/orders_eda.parquet` directly.
-  - Create `notebooks/02_eda.ipynb` and save all figures to `outputs/figures/eda_*.png` (300 DPI).
-- **Noor Al-Huda (`03_modeling_evaluation.ipynb`):**
-  - Read `outputs/processed/feature_metadata.json` (`57` numerical + `6` categorical = `63` clean features, zero leakage).
-  - Load `train.parquet`, `val.parquet`, `test.parquet` (Chronological) and `stratified_*.parquet` (Stratified).
-  - Create `notebooks/03_modeling_evaluation.ipynb`, save comparison tables to `outputs/tables/`, and plots/SHAP to `outputs/figures/model_*.png`.
-- **Ashar (`report/` & `presentation/`):**
-  - Start from `report/Obada_Data_Prep_Documentation.docx` and `outputs/tables/dataset_summary.csv`.
-  - Save the combined report as `report/Final_Report_Group6.docx` & `.pdf`, and slides as `presentation/Presentation_Group6.pptx`.
-
-### 3. Pushing Your Changes
-```bash
-git pull origin main
-git add .
-git commit -m "Add EDA notebook and figures"   # use a clear message for your part
-git push origin main
 ```

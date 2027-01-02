@@ -10,3 +10,6 @@ imbalanced-learn>=0.12
 shap>=0.45
 jupyter>=1.0
 ipykernel>=6.29
+joblib>=1.3
+fastapi>=0.110
+uvicorn>=0.29

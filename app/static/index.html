@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Olist Dispatch Desk — Delivery Delay Risk Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <div class="brand-name">OLIST DISPATCH DESK</div>
+          <div class="brand-sub">Group 6 · Mutah Univ. · 63-Feature Pipeline</div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Workbench sections">
+        <button class="tab active" data-tab="audit" role="tab" aria-selected="true">Test Set Audit</button>
+        <button class="tab" data-tab="benchmarks" role="tab" aria-selected="false">Benchmark Tables</button>
+      </nav>
+
+      <div class="topbar-controls">
+        <div class="split-switch" role="group" aria-label="Evaluation split">
+          <button type="button" class="split-btn active" data-split="Stratified">Stratified · RF</button>
+          <button type="button" class="split-btn" data-split="Chronological">Chronological · LR+SMOTE</button>
+        </div>
+        <div class="status-pill" title="Serving live joblib pipeline locally">
+          <span class="dot"></span>LIVE
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: HELD-OUT TEST SET AUDIT -->
+    <section id="tab-audit" class="panel-view active">
+      <div class="section-strip">
+        <div class="strip-left">
+          <h1>Held-Out Test Set Inspector</h1>
+          <p>Sample any of the <span class="mono" id="audit-total-count">14,471</span> unseen test orders, view live inference, then reveal actual delivery status.</p>
+        </div>
+      </div>
+
+      <div class="card audit-toolbar">
+        <div class="index-group">
+          <label for="audit-index">Test Order Index</label>
+          <input type="number" id="audit-index" min="0" max="14470" value="0" class="mono" />
+          <button type="button" id="btn-audit-load" class="btn-primary">Load Order</button>
+        </div>
+        <div class="quick-picks">
+          <button type="button" class="btn-secondary" data-mode="random">Random Order</button>
+          <button type="button" class="btn-secondary" data-mode="predicted_late">Flagged Late</button>
+          <button type="button" class="btn-secondary" data-mode="true_positive">True Positive</button>
+          <button type="button" class="btn-secondary" data-mode="actual_late">Actual Late</button>
+          <button type="button" class="btn-secondary" data-mode="borderline">Near Threshold</button>
+        </div>
+      </div>
+
+      <div class="audit-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>Order Manifest</h2>
+            <span class="mono card-sub" id="audit-order-id">ORDER #--</span>
+          </div>
+          <div id="audit-manifest" class="manifest-table"></div>
+        </div>
+
+        <div class="verdict-column">
+          <div class="card verdict-card" id="audit-verdict-card">
+            <div class="verdict-top">
+              <div>
+                <div class="meta-kicker" id="audit-model-meta">LIVE TEST INFERENCE</div>
+                <div class="verdict-badge" id="audit-status-badge">--</div>
+              </div>
+              <div class="score-block">
+                <div class="score-label">Delay Risk Score</div>
+                <div class="score-figure mono" id="audit-score">--%</div>
+              </div>
+            </div>
+
+            <div class="threshold-meter">
+              <div class="meter-track">
+                <div class="meter-fill" id="audit-meter-fill"></div>
+                <div class="meter-marker" id="audit-meter-marker">
+                  <span class="marker-tag mono" id="audit-marker-tag">T --%</span>
+                </div>
+              </div>
+              <div class="meter-scale mono">
+                <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+              </div>
+            </div>
+
+            <div class="verdict-meta-row">
+              <div class="kpi-cell">
+                <span class="kpi-k">Decision Threshold</span>
+                <span class="kpi-v mono" id="audit-threshold">--%</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-k">Margin vs Threshold</span>
+                <span class="kpi-v mono" id="audit-margin">--</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-k">Active Model</span>
+                <span class="kpi-v mono" id="audit-model-short">--</span>
+              </div>
+            </div>
+
+            <div class="reveal-box" id="audit-reveal-box">
+              <div class="reveal-masked" id="audit-masked">
+                <span>Ground truth hidden for live defense demonstration.</span>
+                <button type="button" id="btn-reveal-truth" class="btn-secondary">Reveal Actual Delivery Outcome</button>
+              </div>
+              <div class="reveal-shown hidden" id="audit-revealed">
+                <div>
+                  <div class="reveal-k">Actual Olist Delivery Outcome</div>
+                  <div class="reveal-v" id="audit-truth-text">--</div>
+                </div>
+                <span class="outcome-chip mono" id="audit-outcome-tag">--</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Top Risk Drivers for This Order</h2>
+              <span class="card-sub" id="audit-attr-note">Live attribution from active pipeline</span>
+            </div>
+            <div id="audit-drivers" class="drivers-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BENCHMARK TABLES -->
+    <section id="tab-benchmarks" class="panel-view">
+      <div class="section-strip">
+        <div class="strip-left">
+          <h1>Evaluation Benchmarks &amp; Confusion Matrices</h1>
+          <p>Directly loaded from <code>outputs/tables/*.csv</code> generated by Notebook 03 across all 7 model configurations.</p>
+        </div>
+      </div>
+
+      <div class="bench-top-grid" id="bench-test-cards"></div>
+
+      <div class="card bench-table-card">
+        <div class="card-head">
+          <h2>Validation Model Comparison (Selected by PR-AUC / Average Precision)</h2>
+          <span class="card-sub">Thresholds tuned on Validation F1 · Zero test leakage</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="tbl-model-comparison"></table>
+        </div>
+      </div>
+
+      <div class="card bench-table-card">
+        <div class="card-head">
+          <h2>Class Imbalance Strategy Comparison (Chronological Validation)</h2>
+          <span class="card-sub">Unweighted vs Balanced Class Weights vs SMOTE inside Pipeline</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="tbl-imbalance"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footbar">
+    <span>Predicting Late E-Commerce Order Deliveries Using Machine Learning · Group 6</span>
+    <span class="mono">Olist Dataset (96,470 orders · 8.11% late · 63 features)</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
